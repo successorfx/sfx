@@ -108,9 +108,14 @@ all: out/v2 \
 	$(RDR_OUTPUTS_LUA) $(RDR_OUTPUTS_JS) $(RDR_OUTPUTS_DTS) $(RDR_OUTPUTS_ZIP) \
 	$(NY_OUTPUTS_LUA) $(NY_OUTPUTS_JS) $(NY_OUTPUTS_DTS) $(NY_OUTPUTS_ZIP)
 
-.PHONY: clean
+.PHONY: clean hosted
 clean:
 	rm -r out
+
+hosted: out/NativeTypesHosted.h out/natives_hosted.lua
+
+out:
+	mkdir -p out
 
 out/v2:
 	mkdir -p out/v2
@@ -171,6 +176,12 @@ out/NativeTypesRDR.h: inp/natives_rdr3.lua $(CODEGEN_SCRIPTS) codegen_out_pointe
 
 out/NativeTypesServer.h: inp/natives_global.lua $(CODEGEN_SCRIPTS) codegen_out_pointer_args.lua
 	./lua53 codegen.lua inp/natives_global.lua pointer_args server > $@
+
+out/NativeTypesHosted.h: $(CODEGEN_SCRIPTS) codegen_out_pointer_args.lua | out
+	./lua53 codegen.lua hosted pointer_args > $@.tmp && mv $@.tmp $@
+
+out/natives_hosted.lua: $(CODEGEN_SCRIPTS) codegen_out_lua.lua | out
+	./lua53 codegen.lua hosted lua > $@.tmp && mv $@.tmp $@
 
 out/rpc_natives.json: $(CODEGEN_SCRIPTS) inp/natives_global.lua codegen_out_rpc.lua rpc_spec_natives.lua
 	./lua53 codegen.lua inp/natives_global.lua rpc server > $@
