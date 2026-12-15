@@ -156,7 +156,12 @@ ResourceScriptingComponent::ResourceScriptingComponent(Resource* resource)
 #ifdef IS_FXSERVER
 			loadScripts();
 #else
-			if (Instance<ICoreGameInit>::Get()->HasVariable("networkInited"))
+#if defined(IS_LAUNCHER) && defined(SFX_VIMP)
+			const auto gameInit = Instance<ICoreGameInit>::GetOptional();
+#else
+			const auto gameInit = Instance<ICoreGameInit>::Get();
+#endif
+			if (gameInit && gameInit->HasVariable("networkInited"))
 			{
 				loadScripts();
 			}

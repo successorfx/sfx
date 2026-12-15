@@ -311,6 +311,8 @@ static InitFunction initFunction([] ()
 		"libertym"
 #elif defined(IS_RDR3)
 		"redm"
+#elif defined(IS_LAUNCHER) && defined(SFX_VIMP)
+		"gta6"
 #else
 		"unknown"
 #endif

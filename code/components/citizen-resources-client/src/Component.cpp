@@ -10,6 +10,19 @@
 
 #include <ToolComponentHelpers.h>
 
+#if defined(IS_LAUNCHER) && defined(SFX_VIMP)
+#include <Resource.h>
+#include <ResourceGameLifetimeEvents.h>
+
+static InitFunction initHostedResourceLifetime([]()
+{
+	fx::Resource::OnInitializeInstance.Connect([](fx::Resource* resource)
+	{
+		resource->SetComponent(new fx::ResourceGameLifetimeEvents());
+	}, INT32_MIN);
+});
+#endif
+
 class ComponentInstance : public ToolComponentBase<Component>
 {
 public:
