@@ -536,6 +536,12 @@ struct CfxBigConsole : FiveMConsoleBase
 			ImGui::TableNextColumn();
 
 			// Input field in the first column
+			if (ImGui::IsWindowAppearing() || !ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow) ||
+				(ImGui::IsWindowFocused() && !ImGui::IsAnyItemActive() && !ImGui::IsMouseClicked(0)) ||
+				ImGui::IsKeyPressed(ImGuiKey_Tab))
+			{
+				ImGui::SetKeyboardFocusHere();
+			}
 			ImGui::PushItemWidth(-FLT_MIN);
 			if (ImGui::InputText("##_Input", InputBuf, _countof(InputBuf),
 				ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CallbackCompletion | ImGuiInputTextFlags_CallbackHistory, &TextEditCallbackStub, (void*)this))
@@ -551,17 +557,11 @@ struct CfxBigConsole : FiveMConsoleBase
 					ExecCommand(InputBuf);
 				}
 				strcpy(InputBuf, "");
+				ImGui::SetKeyboardFocusHere(-1);
 			}
 			ImGui::PopItemWidth();
 
 			ImGui::TableNextColumn();
-
-			if (ImGui::IsWindowAppearing() || !ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow) ||
-				(ImGui::IsWindowFocused() && !ImGui::IsAnyItemActive() && !ImGui::IsMouseClicked(0)) ||
-				ImGui::IsKeyPressed(ImGuiKey_Tab))
-			{
-				ImGui::SetKeyboardFocusHere(-1);
-			}
 
 			ImGui::SameLine();
 			ImGui::SetNextItemWidth(ImGui::GetMainViewport()->Size.x * 0.15f);
