@@ -1,0 +1,44 @@
+name: VI:MP compatibility
+on:
+  pull_request:
+    branches: [sfx/gtavi-base]
+  push:
+    branches: [sfx/gtavi-base, 'public/runtime/**', 'public/client/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vimp-compat-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  public-contract:
+    name: Public compatibility (Lua ${{ matrix.lua }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        lua: ['5.3', '5.4']
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ext/natives/*.lua
+            /ext/natives/tests/*.lua
+            /ext/vimp/compat/
+            /ext/vimp/ui/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install Lua
+        run: sudo apt-get update -qq && sudo apt-get install -y lua${{ matrix.lua }}
+      - name: Test hosted bindings and motion
+        run: |
+          lua${{ matrix.lua }} ext/natives/tests/hosted.lua
+          lua${{ matrix.lua }} ext/vimp/compat/test.lua
+          node ext/vimp/compat/test.mjs
+          node --test ext/vimp/compat/startup.test.mjs
+          node --check ext/vimp/ui/preview.js
