@@ -1,3 +1,9 @@
+<!-- For a roadmap PR replace this line with Task: C01 using your actual ID. Remove this line for unrelated PRs. -->
+
+## Research
+
+Link the [board](https://github.com/successorfx/sfx/issues/17) and your task or issue. Describe the current behavior, relevant public files and expected result. Keep the board open.
+
 ## VI:MP client or runtime change
 
 What does this fix or add? Link the relevant issue.

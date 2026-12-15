@@ -2,6 +2,8 @@
 
 **SuccessorFX · Public pre-alpha**
 
+[Find a task or join the queue](https://github.com/successorfx/sfx/issues/17) · [Contributor and agent guide](AGENTS.md)
+
 This branch accepts contributions to the public client and runtime components used by VI:MP. You can work on these components and run the test below with a public fork. For a playable client, install the stable release from [sfx.re](https://sfx.re/).
 
 [VI:MP](https://sfx.re/) · [Servers](https://sfx.re/servers) · [Docs](https://docs.sfx.re/) · [Forum](https://forum.sfx.re/)
