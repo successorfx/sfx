@@ -577,8 +577,12 @@ loadDefinition 'codegen_types.lua'
 
 local outputType = 'lua'
 local globalNatives = false
+local hostedNatives = arg[1] == 'hosted'
 
-if #arg > 0 then
+if hostedNatives then
+	ourGame = 'gta6'
+	gApiSet = 'client'
+elseif #arg > 0 then
 	if arg[1]:match('gta_universal') then
 		arg[1] = 'inp/natives_global.lua'
 	end
@@ -631,11 +635,11 @@ if not gFilterRpc then
 	loadDefinition 'inp/natives_cfx.lua'
 end
 
-if not globalNatives then
+if not globalNatives and not hostedNatives then
 	loadDefinition 'codegen_dlc_natives.lua'
 end
 
-if arg[1]:match('ves_glo') then
+if not hostedNatives and arg[1] and arg[1]:match('ves_glo') then
 	loadRpcDefinition 'rpc_spec_natives.lua'
 end
 
