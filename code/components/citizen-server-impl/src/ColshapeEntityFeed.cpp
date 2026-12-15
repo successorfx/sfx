@@ -7,7 +7,7 @@
 #include <ServerInstanceBaseRef.h>
 #include <GameServer.h>
 
-#include <state/ServerGameStatePublic.h>
+#include <state/ServerGameStateInstance.h>
 
 #include <ColshapeManager.h>
 
@@ -108,7 +108,7 @@ static InitFunction initFunction([]()
 
 			lastTick = now;
 
-			auto gameState = instance->GetComponent<fx::ServerGameStatePublic>();
+			auto gameState = fx::TryGetServerGameState(instance);
 			if (!gameState.GetRef())
 			{
 				return;
