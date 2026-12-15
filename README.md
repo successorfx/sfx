@@ -1,32 +1,38 @@
-# VI:MP · Client and SFXServer
+# VI:MP · Client and runtime
 
 **SuccessorFX · Public pre-alpha**
 
-VI:MP lets communities run their own GTA VI servers. This is the public development branch for the client and SFXServer, our adaptation of CitizenFX and FXServer. If you want to play, [download VI:MP](https://sfx.re/). If you run a server, start with the [server builds](https://docs.sfx.re/artifacts).
+This branch accepts contributions to the public client and runtime components used by VI:MP. You can work on these components and run the test below with a public fork. For a playable client, install the stable release from [sfx.re](https://sfx.re/).
 
-[VI:MP](https://sfx.re/) · [Servers](https://sfx.re/servers) · [Docs](https://docs.sfx.re/) · [Server builds](https://docs.sfx.re/artifacts) · [Forum](https://forum.sfx.re/)
+[VI:MP](https://sfx.re/) · [Servers](https://sfx.re/servers) · [Docs](https://docs.sfx.re/) · [Forum](https://forum.sfx.re/)
 
 ## Help build VI:MP
 
-[Choose a task](https://github.com/successorfx/sfx/issues) · [Contribution guide](CONTRIBUTING.md) · [Work on sfxPanel](https://github.com/successorfx/sfxPanel)
+[Choose a task](https://github.com/successorfx/sfx/issues) · [Contribution guide](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 | Area | Start here | A useful first change |
 | --- | --- | --- |
 | Client | [Resource lifecycle](code/components/citizen-resources-client/src/Component.cpp) and [scripting](code/components/citizen-scripting-core/src/ResourceScriptingComponent.cpp) | Test resource startup when game initialization arrives late. |
-| SFXServer | [Game names](code/components/citizen-server-impl/include/GameNames.h) and [manifest handling](code/components/citizen-server-impl/src/ServerResources.cpp) | Cover a manifest that targets another game. |
-| Resources | [Game identification](code/components/citizen-scripting-core/src/MetadataScriptFunctions.cpp) | Show how a resource can identify its runtime on each side. |
+| Client UI | [F8 console](code/components/conhost-v2/src/ConsoleHostGui.cpp) and [chat](ext/system-resources/resources/chat/html/App.vue) | Check how focus returns to the game when the player closes chat. |
+| Runtime | [Hosted bindings](ext/natives/README.md#generate-vimp-client-bindings) and [test](ext/natives/tests/hosted.lua) | Add a synthetic declaration to check which bindings the client receives. |
 
-### What you can test
+### Test the hosted bindings
 
-The server recognizes `gamename gta6` and the manifest declaration `game 'gta6'`. Run the [game-name cases](code/tests/server/TestGameNames.cpp) with the Catch2 filter `[vimp]` in the server test target. An unsupported game build constraint must fail explicitly.
+From the repository root, use a standard Lua 5.3 or 5.4 interpreter.
 
-In the hosted client build, define `SFX_VIMP` alongside `IS_LAUNCHER` for the public client paths. The client reports `gta6` through `GetGameName()`. The server reports `fxserver` through that same native, so server resources should read the `gamename` convar instead.
+```sh
+lua ext/natives/tests/hosted.lua
+```
 
-This branch covers components and tests. The release host and production services are distributed separately. Building the public components alone does not produce a playable VI:MP client. Use synthetic fixtures for pull requests and note exactly what you tested.
+The test feeds seven synthetic declarations to the public generator. It checks Lua syntax and verifies that the Lua wrappers and C++ metadata select the same four declarations. Expected output is `hosted: 4 of 7 declarations selected in both outputs`.
+
+In a hosted client build, define `SFX_VIMP` alongside `IS_LAUNCHER` for the public client paths. The client reports `gta6` through `GetGameName()`. In-game behavior requires separate testing with the official distribution. Report which version you tested and whether it included your change.
 
 ### Colabora en español
 
-[Elige una tarea](https://github.com/successorfx/sfx/issues), crea un fork de SuccessorFX y abre tu PR contra **`successorfx/sfx` → `sfx/gtavi-base`**. Aceptamos explicaciones en español o inglés. Para cambios de interfaz de administración, ve a [sfxPanel](https://github.com/successorfx/sfxPanel).
+[Elige una tarea](https://github.com/successorfx/sfx/issues) de cliente o runtime público, crea un fork y abre tu PR contra **`successorfx/sfx` → `sfx/gtavi-base`**. El propietario revisa y fusiona los cambios. Excluye código propietario, DLL, servidor y panel.
+
+Con Lua 5.3 o 5.4, ejecuta `lua ext/natives/tests/hosted.lua` desde la raíz. La prueba verifica que ambos generadores elijan las mismas cuatro declaraciones de las siete propuestas. Las pruebas en juego se realizan por separado con la versión estable de [sfx.re](https://sfx.re/).
 
 ## Upstream and licensing
 
