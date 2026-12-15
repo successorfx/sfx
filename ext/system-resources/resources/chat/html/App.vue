@@ -28,8 +28,7 @@
                     rows="1"
                     @keyup.esc="hideInput(true)"
                     @keyup="keyUp"
-                    @keydown="keyDown"
-                    @keypress.enter.prevent="send">
+                    @keydown="keyDown">
           </textarea>
         </div>
         <suggestions :message="message" :suggestions="suggestions">

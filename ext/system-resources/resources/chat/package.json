@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/input.test.cjs"
+  },
   "dependencies": {
     "copy-webpack-plugin": "^11.0.0",
     "css-loader": "^3.4.2",
