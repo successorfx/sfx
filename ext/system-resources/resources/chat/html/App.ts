@@ -89,8 +89,10 @@ export default defineComponent({
       modeIdx: 0,
     };
   },
-  destroyed() {
+  beforeUnmount() {
     clearInterval(this.focusTimer);
+    clearTimeout(this.showWindowTimer);
+    clearTimeout(this.showHideStateTimer);
     window.removeEventListener("message", this.listener);
   },
   mounted() {
@@ -222,6 +224,7 @@ export default defineComponent({
       }
     },
     ON_OPEN() {
+      if (this.showInput) return;
       this.showInput = true;
       this.showWindow = true;
       if (this.showWindowTimer) {
@@ -391,6 +394,15 @@ export default defineComponent({
       this.resize();
     },
     keyDown(e: KeyboardEvent) {
+      // An IME may use Enter to confirm a candidate before committing text.
+      if (e.isComposing || e.keyCode === 229) return;
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (this.showInput && !e.repeat) this.send();
+        return;
+      }
+
       if (e.which === 38 || e.which === 40) {
         e.preventDefault();
         this.moveOldMessageIndex(e.which === 38);
@@ -461,9 +473,10 @@ export default defineComponent({
       }
     },
     hideInput(canceled = false) {
+      if (!this.showInput) return;
       setTimeout(() => {
-        const input = this.$refs.input as HTMLInputElement;
-        input.style.height = 'auto';
+        const input = this.$refs.input as HTMLTextAreaElement | undefined;
+        if (input && !this.showInput) input.style.height = 'auto';
       }, 50);
 
       if (canceled) {
