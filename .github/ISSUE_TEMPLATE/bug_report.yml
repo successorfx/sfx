@@ -1,10 +1,12 @@
-name: Bug report for VI:MP client and SFXServer
-description: Report a reproducible issue with the pre-alpha.
+name: Bug report for VI:MP client and runtime
+description: Report a reproducible issue in a public VI:MP client or runtime component.
 body:
   - type: markdown
     attributes:
       value: |
-        English and Spanish are welcome. Use sample data and leave private information, full logs and game files out of this report.
+        English and Spanish are welcome. Use sample data. Exclude server and panel changes, proprietary code, DLLs, game files, personal data and full logs.
+
+        Aceptamos informes en español o inglés sobre el cliente y el runtime públicos. Usa datos ficticios. Excluye servidor, panel, código propietario, DLL, archivos de juego, datos personales y registros completos.
   - type: textarea
     id: change
     attributes:
