@@ -16,6 +16,19 @@ VI:MP lets communities run their own GTA VI servers. This is the public developm
 | SFXServer | [Game names](code/components/citizen-server-impl/include/GameNames.h) and [manifest handling](code/components/citizen-server-impl/src/ServerResources.cpp) | Cover a manifest that targets another game. |
 | Resources | [Game identification](code/components/citizen-scripting-core/src/MetadataScriptFunctions.cpp) | Show how a resource can identify its runtime on each side. |
 
+### Filter F8 output
+
+Type a word in **Filter** to search both messages and channel names. To isolate
+one source, use `channel:servidor` or `channel:cliente`. Add words after the
+channel to search only its messages. For example, `channel:script:chat joined`
+shows matching join messages from the chat script. Clear the filter to see
+all lines again. Filtering only changes what the console displays.
+
+The [filter](code/components/conhost-v2/include/ConsoleLogFilter.h) uses C++17
+and the standard library. Run the [client tests](code/tests/client/TestConsoleLogFilter.cpp)
+with the Catch2 tag `[console]`. Use synthetic channel names and messages in
+regression tests.
+
 ### What you can test
 
 The server recognizes `gamename gta6` and the manifest declaration `game 'gta6'`. Run the [game-name cases](code/tests/server/TestGameNames.cpp) with the Catch2 filter `[vimp]` in the server test target. An unsupported game build constraint must fail explicitly.

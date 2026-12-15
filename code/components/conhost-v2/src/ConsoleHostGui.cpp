@@ -13,6 +13,7 @@
 #include <imgui_internal.h>
 #include <Textselect.hpp>
 #include <ConsoleHost.h>
+#include <ConsoleLogFilter.h>
 
 #include <CoreConsole.h>
 
@@ -149,27 +150,6 @@ struct FiveMConsoleBase
 	static int Stricmp(const char* str1, const char* str2) { int d; while ((d = toupper(*str2) - toupper(*str1)) == 0 && *str1) { str1++; str2++; } return d; }
 	static int Strnicmp(const char* str1, const char* str2, int n) { int d = 0; while (n > 0 && (d = toupper(*str2) - toupper(*str1)) == 0 && *str1) { str1++; str2++; n--; } return d; }
 	static char* Strdup(const char* str) { size_t len = strlen(str) + 1; void* buff = malloc(len); return (char*)memcpy(buff, (const void*)str, len); }
-	static bool Stristr(const char* haystack, const char* needle)
-	{
-		if (!needle || !needle[0])
-			return true;
-
-		for (const char* h = haystack; *h; h++)
-		{
-			const char* h1 = h;
-			const char* n1 = needle;
-
-			while (*h1 && *n1 && toupper(*h1) == toupper(*n1))
-			{
-				h1++; n1++;
-			}
-
-			if (!*n1)
-				return true;
-		}
-
-		return false;
-	}
 
 	virtual void AddLog(const char* key, const char* fmt, ...)
 	{
@@ -467,13 +447,12 @@ struct CfxBigConsole : FiveMConsoleBase
 		std::string currentFilter(FilterBuf);
 		bool filterChanged = (currentFilter != previousFilter);
 
-		// Update filtered indices
+		// Parse once per frame. Only the displayed indices depend on the filter.
+		const fx::ConsoleLogFilter filter(currentFilter);
 		filteredIndices.clear();
 		for (size_t i = 0; i < Items.size(); i++)
 		{
-			if (FilterBuf[0] == '\0' ||
-				Stristr(Items[i].c_str(), FilterBuf) ||
-				Stristr(ItemKeys[i].c_str(), FilterBuf))
+			if (filter.Matches(ItemKeys[i], Items[i]))
 			{
 				filteredIndices.push_back(static_cast<int>(i));
 			}
@@ -566,6 +545,10 @@ struct CfxBigConsole : FiveMConsoleBase
 			ImGui::SameLine();
 			ImGui::SetNextItemWidth(ImGui::GetMainViewport()->Size.x * 0.15f);
 			ImGui::InputTextWithHint("##LogFilter", "Filter", FilterBuf, sizeof(FilterBuf));
+			if (ImGui::IsItemHovered())
+			{
+				ImGui::SetTooltip("Search text or use channel:servidor followed by optional message text.");
+			}
 
 			bool preAutoScrollValue = AutoScrollEnabled;
 
