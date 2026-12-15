@@ -388,6 +388,15 @@ static InitFunction initFunction([]()
 
 			concom->RegisterConstraint("gameBuild", [instance](std::string_view gameBuildCheck, std::string* error) -> bool
 			{
+				if (instance->GetComponent<fx::GameServer>()->GetGameName() == fx::GameName::GTA6)
+				{
+					if (error)
+					{
+						*error = "Game build constraints are unavailable for gta6";
+					}
+					return false;
+				}
+
 				auto enforcedBuild = fx::GetEnforcedGameBuildNumber();
 
 				if (enforcedBuild)
@@ -498,6 +507,9 @@ static InitFunction initFunction([]()
 					break;
 				case fx::GameName::GTA5:
 					gameNameString = "gta5";
+					break;
+				case fx::GameName::GTA6:
+					gameNameString = "gta6";
 					break;
 				case fx::GameName::RDR3:
 					gameNameString = "rdr3";

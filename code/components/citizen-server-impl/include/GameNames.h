@@ -8,7 +8,8 @@ enum class GameName
 {
 	GTA4,
 	GTA5,
-	RDR3
+	RDR3,
+	GTA6
 };
 }
 
@@ -25,6 +26,8 @@ struct ConsoleArgumentType<fx::GameName>
 			return "gta5";
 		case fx::GameName::RDR3:
 			return "rdr3";
+		case fx::GameName::GTA6:
+			return "gta6";
 		default:
 			return "unk";
 		}
@@ -45,6 +48,11 @@ struct ConsoleArgumentType<fx::GameName>
 		else if (_stricmp(input.c_str(), "rdr3") == 0)
 		{
 			*out = fx::GameName::RDR3;
+			return true;
+		}
+		else if (_stricmp(input.c_str(), "gta6") == 0)
+		{
+			*out = fx::GameName::GTA6;
 			return true;
 		}
 
