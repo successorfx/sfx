@@ -1,38 +1,33 @@
-<div align="center">
-  <img src="https://static.cfx.re/vcs-repository-logo.svg" alt="R* | Cfx" width="350"><br /><br />
+# VI:MP · Client and SFXServer
 
-  [FiveM] | [RedM] | [Support]  | [Portal] | [Forum] | [Marketplace] | [Documentation] | [Discord]
-</div>
+**SuccessorFX · Public pre-alpha**
 
-# FiveM & RedM
+VI:MP lets communities run their own GTA VI servers. This is the public development branch for the client and SFXServer, our adaptation of CitizenFX and FXServer. If you want to play, [download VI:MP](https://sfx.re/). If you run a server, start with the [server builds](https://docs.sfx.re/artifacts).
 
-This repository contains the code for the Cfx projects, among which are the following:
+[VI:MP](https://sfx.re/) · [Servers](https://sfx.re/servers) · [Docs](https://docs.sfx.re/) · [Server builds](https://docs.sfx.re/artifacts) · [Forum](https://forum.sfx.re/)
 
-- [FiveM](https://fivem.net/), a dual-purpose (SP/MP) modification framework for the PC version of Grand Theft Auto V Legacy as released by Rockstar Games.
-- [RedM](https://redm.net/), a modification framework for the PC version of Red Dead Redemption 2 as released by Rockstar Games.
-- FXServer, the server component for FiveM and RedM.
+## Help build VI:MP
 
-FiveM and RedM allow the creator community to host and operate large-scale community servers. Creators build their own game modes and content in a variety of scripting languages, giving players fully customized experiences to jump into.
+[Choose a task](https://github.com/successorfx/sfx/issues) · [Contribution guide](CONTRIBUTING.md) · [Work on sfxPanel](https://github.com/successorfx/sfxPanel)
 
-## Getting started
+| Area | Start here | A useful first change |
+| --- | --- | --- |
+| Client | [Resource lifecycle](code/components/citizen-resources-client/src/Component.cpp) and [scripting](code/components/citizen-scripting-core/src/ResourceScriptingComponent.cpp) | Test resource startup when game initialization arrives late. |
+| SFXServer | [Game names](code/components/citizen-server-impl/include/GameNames.h) and [manifest handling](code/components/citizen-server-impl/src/ServerResources.cpp) | Cover a manifest that targets another game. |
+| Resources | [Game identification](code/components/citizen-scripting-core/src/MetadataScriptFunctions.cpp) | Show how a resource can identify its runtime on each side. |
 
-To play, download the launcher from the [FiveM](https://fivem.net/) or [RedM](https://redm.net/) website.
+### What you can test
 
-To contribute to FiveM or RedM, follow the documentation in [docs/](https://github.com/citizenfx/fivem/tree/master/docs).
+The server recognizes `gamename gta6` and the manifest declaration `game 'gta6'`. Run the [game-name cases](code/tests/server/TestGameNames.cpp) with the Catch2 filter `[vimp]` in the server test target. An unsupported game build constraint must fail explicitly.
 
-To run your own server, get started with server hosting for [FiveM](https://fivem.net/server-hosting) or [RedM](https://redm.net/server-hosting).
+In the hosted client build, define `SFX_VIMP` alongside `IS_LAUNCHER` for the public client paths. The client reports `gta6` through `GetGameName()`. The server reports `fxserver` through that same native, so server resources should read the `gamename` convar instead.
 
-## License
+This branch covers components and tests. The release host and production services are distributed separately. Building the public components alone does not produce a playable VI:MP client. Use synthetic fixtures for pull requests and note exactly what you tested.
 
-Use of this software is subject to the [Rockstar Games Creator Platform License Agreement](https://fivem.net/terms), except for specific files that are licensed under the GNU Library General Public License. 
+### Colabora en español
 
-Full details are in the [LICENSE](https://github.com/citizenfx/fivem/blob/master/LICENSE) file, and third-party components are listed in [THIRD_PARTY_NOTICES](https://github.com/citizenfx/fivem/blob/master/THIRD_PARTY_NOTICES.md).
+[Elige una tarea](https://github.com/successorfx/sfx/issues), crea un fork de SuccessorFX y abre tu PR contra **`successorfx/sfx` → `sfx/gtavi-base`**. Aceptamos explicaciones en español o inglés. Para cambios de interfaz de administración, ve a [sfxPanel](https://github.com/successorfx/sfxPanel).
 
-[FiveM]: https://fivem.net/
-[RedM]: https://redm.net/
-[Support]: https://support.cfx.re/
-[Portal]: https://portal.cfx.re/
-[Forum]: https://forum.cfx.re/
-[Marketplace]: https://marketplace.cfx.re/
-[Documentation]: https://docs.fivem.net/
-[Discord]: https://discord.gg/fivem
+## Upstream and licensing
+
+This independent project builds on [CitizenFX](https://github.com/citizenfx/fivem). Thanks to the FiveM, RedM and FXServer contributors. The upstream [license](LICENSE) describes the applicable Creator Platform terms and the specific paths covered by the GNU Library General Public License. See the [third-party notices](THIRD_PARTY_NOTICES.md) for additional terms.

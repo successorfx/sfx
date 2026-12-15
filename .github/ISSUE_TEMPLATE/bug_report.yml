@@ -1,98 +1,19 @@
-name: Bug Report
-description: File a bug report to FiveM, RedM, FXServer, or FxDK, excluding crashes and security issues
-labels: ["bug", "triage"]
-assignees:
-  - 
-
+name: Bug report for VI:MP client and SFXServer
+description: Report a reproducible issue with the pre-alpha.
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this bug report.
-        Only bug related issues are accepted, so please refrain from submitting any other requests (including support requests).
-        
-        \* Issue reports that fail to deliver the proper information may be closed without any feedback.
-        \* Security issues must be reported in accordance with [Security Policy](https://github.com/citizenfx/fivem/blob/main/SECURITY.md).
-  
+        English and Spanish are welcome. Use sample data and leave private information, full logs and game files out of this report.
   - type: textarea
-    id: what-happened
+    id: change
     attributes:
-      label: What happened?
-      description: |
-        Please be clear and concise
-      placeholder: 
+      label: What happened and what did you expect?
     validations:
       required: true
-  
-  - type: input
-    id: expectation
-    attributes:
-      label: Expected result
-      description: |
-        What should've happened instead?
-    validations:
-      required: true
-  
   - type: textarea
-    id: repro
+    id: check
     attributes:
-      label: Reproduction steps
-      description: |
-        This is important to us. Fill in the exact steps you took, test and remove any steps that aren't relevant.
-      placeholder: |
-        1. 
-        2. 
-        3. 
-        4. 
+      label: Steps to reproduce and version tested
     validations:
       required: true
-  
-  - type: dropdown
-    id: importancy
-    attributes:
-      label: Importancy
-      description: |
-        To your knowledge how would you describe the importancy of this bug?
-      options:
-        - Unknown
-        - Slight inconvenience
-        - There's a workaround
-        - Crash
-    validations:
-      required: true
-  
-  - type: dropdown
-    id: areas
-    attributes:
-      label: Area(s)
-      multiple: true
-      description: |
-        Which of the following areas does this issue apply to? Please mark all that apply.
-      options:
-        - FiveM
-        - RedM
-        - FXServer
-        - FxDK
-        - 'OneSync'
-        - 'Natives'
-        - 'ScRT: Lua'
-        - 'ScRT: C#'
-        - 'ScRT: JS'
-    validations:
-      required: true
-  
-  - type: input
-    id: build-number
-    attributes:
-      label: Specific version(s)
-      description: Please fill in the build numbers of the product(s) this issue occured on
-      placeholder: FiveM/RedM 6464, Server 6402 windows/linux
-    validations:
-      required: true
-  
-  - type: textarea
-    id: misc
-    attributes:
-      label: Additional information
-      description: |
-        Anything else you'd like to add?

@@ -1,77 +1,19 @@
-name: Documentation Improvement
-description: Improve request for FiveM, RedM, or FXServer's documentation
-labels: ["documentation", "triage"]
-assignees:
-  - 
-
+name: Improvement for VI:MP client and SFXServer
+description: Propose a focused public change.
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this documentation improvement request.
-        Only documentation related requests are accepted, so please refrain from submitting any other requests (including support requests).
-        
-        Any requests on documentation found on https://docs.fivem.net/docs/ need to go to https://github.com/citizenfx/fivem-docs.
-        
-        \* Requests that fail to deliver the proper information may be closed without any feedback.
-  
-  - type: input
-    id: segment 
-    attributes:
-      label: Segment
-      description: |
-        Which segment is this targeting? e.g.: type, method, field, or property
-      placeholder: 
-    validations:
-      required: true
-      
-  - type: dropdown
-    id: importancy
-    attributes:
-      label: Importancy
-      description: |
-        To your knowledge how would you describe the importancy of this feature?
-      options:
-        - Unknown
-        - Nice extra
-        - Missing details
-        - Unclear or unintuitive
-        - Incorrect
-    validations:
-      required: true
-  
+        English and Spanish are welcome. Use sample data and leave private information, full logs and game files out of this report.
   - type: textarea
-    id: improvement
+    id: change
     attributes:
-      label: Improvement request
-      description: |
-        Tell us what needs to be changed to make this better, also add suggestions if you have any
+      label: What would you like to improve?
     validations:
       required: true
-  
-  - type: dropdown
-    id: areas
-    attributes:
-      label: Area(s)
-      multiple: true
-      description: |
-        Which of the following areas does this request apply to? Please mark all that apply.
-      options:
-        - FiveM
-        - RedM
-        - FXServer
-        - FxDK
-        - 'OneSync'
-        - 'Natives'
-        - 'ScRT: Lua'
-        - 'ScRT: C#'
-        - 'ScRT: JS'
-    validations:
-      required: true
-  
   - type: textarea
-    id: misc
+    id: check
     attributes:
-      label: Additional information
-      description: |
-        Anything else you'd like to add?
+      label: How could we test it?
+    validations:
+      required: true
