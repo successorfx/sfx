@@ -1,5 +1,5 @@
 #include <StdInc.h>
-#include <state/ServerGameStatePublic.h>
+#include <state/ServerGameStateInstance.h>
 #include <ClientRegistry.h>
 #include <GameServer.h>
 #include <UdpInterceptor.h>
@@ -82,7 +82,7 @@ static const auto& CollectPlayers(fx::ServerInstanceBase* instance)
 	}
 
 	auto clientRegistry = instance->GetComponent<fx::ClientRegistry>();
-	auto sgs = instance->GetComponent<fx::ServerGameStatePublic>();
+	auto sgs = fx::TryGetServerGameState(instance);
 
 	// Skips Dropping clients.
 	clientRegistry->ForAllClients([](fx::ClientSharedPtr client)
@@ -97,21 +97,22 @@ static const auto& CollectPlayers(fx::ServerInstanceBase* instance)
 		entry.currentPing = client->GetPing();
 	});
 
-	sgs->ForAllEntities([](fx::sync::Entity* entity)
+	if (sgs.GetRef())
 	{
-		auto owner = entity->GetOwner();
-		if (!owner || !entity->IsPlayer())
+		sgs->ForAllEntities([](fx::sync::Entity* entity)
 		{
-			return;
-		}
+			auto owner = entity->GetOwner();
+			if (!owner || !entity->IsPlayer())
+			{
+				return;
+			}
 
-		{
 			std::unique_lock lock(g_playerListDataMutex);
 			auto& pld = g_playerListData[owner->GetGuid()];
 			pld.position = entity->GetPosition();
 			pld.connectionState = "SPAWNED";
-		}
-	});
+		});
+	}
 
 	lastListCollect = msec();
 	return g_playerListData;

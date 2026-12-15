@@ -2,7 +2,7 @@
 
 #include <ServerInstanceBaseRef.h>
 #include <GameServer.h>
-#include <state/ServerGameStatePublic.h>
+#include <state/ServerGameStateInstance.h>
 
 #include <ServerGui.h>
 #include <imgui.h>
@@ -17,7 +17,7 @@ struct EntityMetaData
 
 static const auto& CollectEntities(fx::ServerInstanceBase* instance)
 {
-	auto sgs = instance->GetComponent<fx::ServerGameStatePublic>();
+	auto sgs = fx::TryGetServerGameState(instance);
 
 	auto curTime = msec();
 	static auto lastCollect = msec();
@@ -29,6 +29,7 @@ static const auto& CollectEntities(fx::ServerInstanceBase* instance)
 		entities.clear();
 
 		// collect entities
+		if (sgs.GetRef())
 		{
 			sgs->ForAllEntities([](fx::sync::Entity* entity)
 			{

@@ -12,7 +12,7 @@
 #include <NetBuffer.h>
 #include <StructuredTrace.h>
 
-#include <state/ServerGameStatePublic.h>
+#include <state/ServerGameStateInstance.h>
 
 #include <PrintListener.h>
 
@@ -893,19 +893,20 @@ namespace fx
 		{
 			std::vector<fx::ClientSharedPtr> toRemove;
 
-			uint8_t syncStyle = (uint8_t)m_instance->GetComponent<fx::ServerGameStatePublic>()->GetSyncStyle();
+			auto gameState = fx::TryGetServerGameState(m_instance);
+			const uint8_t syncStyle = gameState.GetRef() ? static_cast<uint8_t>(gameState->GetSyncStyle()) : 0;
 
 			m_clientRegistry->ForAllClients([&](fx::ClientSharedPtr client)
 			{
 				auto peer = client->GetPeer();
 
-				if (peer)
+				if (peer && gameState.GetRef())
 				{
 					auto lm = client->GetData("lockdownMode");
 					auto lf = client->GetData("lastFrame");
 					auto ss = client->GetData("syncStyle");
 
-					bool lockdownMode = m_instance->GetComponent<fx::ServerGameStatePublic>()->GetEntityLockdownMode(client) == fx::EntityLockdownMode::Strict;
+					bool lockdownMode = gameState->GetEntityLockdownMode(client) == fx::EntityLockdownMode::Strict;
 
 					if (!lm || fx::AnyCast<bool>(lm) != lockdownMode ||
 						!ss || fx::AnyCast<uint8_t>(ss) != syncStyle ||
