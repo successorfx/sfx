@@ -16,6 +16,19 @@ This branch accepts contributions to the public client and runtime components us
 | Client UI | [F8 console](code/components/conhost-v2/src/ConsoleHostGui.cpp) and [chat](ext/system-resources/resources/chat/html/App.vue) | Check how focus returns to the game when the player closes chat. |
 | Runtime | [Hosted bindings](ext/natives/README.md#generate-vimp-client-bindings) and [test](ext/natives/tests/hosted.lua) | Add a synthetic declaration to check which bindings the client receives. |
 
+### Filter F8 output
+
+Type a word in **Filter** to search both messages and channel names. To isolate
+one source, use `channel:servidor` or `channel:cliente`. Add words after the
+channel to search only its messages. For example, `channel:script:chat joined`
+shows matching join messages from the chat script. Clear the filter to see
+all lines again. Filtering only changes what the console displays.
+
+The [filter](code/components/conhost-v2/include/ConsoleLogFilter.h) uses C++17
+and the standard library. Run the [client tests](code/tests/client/TestConsoleLogFilter.cpp)
+with the Catch2 tag `[console]`. Use synthetic channel names and messages in
+regression tests.
+
 ### Test the hosted bindings
 
 From the repository root, use a standard Lua 5.3 or 5.4 interpreter.
