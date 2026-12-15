@@ -2,6 +2,8 @@
 
 The VI:MP pre-alpha welcomes English and Spanish contributions. Keep each change within the public client or runtime components used by VI:MP, their tests, synthetic fixtures and documentation. Server and panel changes are outside this scope.
 
+For a scoped task, start at the [public roadmap](https://github.com/successorfx/sfx/issues/17). Follow [AGENTS.md](AGENTS.md) for reservations, dependencies and PR evidence. For other work, follow the issue process below.
+
 1. Choose an [open issue](https://github.com/successorfx/sfx/issues) and comment with the change you intend to test. Open a proposal first for larger features.
 2. Fork **successorfx/sfx**. If GitHub shows an upstream fork, check the base repository and fetch **sfx/gtavi-base** from SuccessorFX before starting.
 3. Create a topic branch from **sfx/gtavi-base**. Keep the change small enough to test independently.
