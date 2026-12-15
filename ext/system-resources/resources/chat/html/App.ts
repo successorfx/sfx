@@ -105,7 +105,7 @@ export default defineComponent({
       }
 
       const typeRef = item.type as
-        'ON_OPEN' | 'ON_SCREEN_STATE_CHANGE' | 'ON_MESSAGE' | 'ON_CLEAR' | 'ON_SUGGESTION_ADD' |
+        'ON_OPEN' | 'ON_CLOSE' | 'ON_SCREEN_STATE_CHANGE' | 'ON_MESSAGE' | 'ON_CLEAR' | 'ON_SUGGESTION_ADD' |
         'ON_SUGGESTION_REMOVE' | 'ON_TEMPLATE_ADD' | 'ON_UPDATE_THEMES' | 'ON_MODE_ADD' | 'ON_MODE_REMOVE';
 
       if (typeof this[typeRef] !== "function") {
@@ -214,6 +214,11 @@ export default defineComponent({
         this.showHideStateTimer = window.setTimeout(() => {
           this.showHideState = false;
         }, 1500);
+      }
+    },
+    ON_CLOSE() {
+      if (this.showInput) {
+        this.hideInput();
       }
     },
     ON_OPEN() {
