@@ -14,6 +14,7 @@
 
 #ifndef IS_FXSERVER
 #include <ICoreGameInit.h>
+#include "ResourceScriptStart.h"
 #endif
 
 #include <DebugAlias.h>
@@ -161,35 +162,7 @@ ResourceScriptingComponent::ResourceScriptingComponent(Resource* resource)
 #else
 			const auto gameInit = Instance<ICoreGameInit>::Get();
 #endif
-			if (gameInit && gameInit->HasVariable("networkInited"))
-			{
-				loadScripts();
-			}
-			else
-			{
-				auto ignoreFlag = std::make_shared<bool>(false);
-				auto ignoreFlagWeak = std::weak_ptr{ ignoreFlag };
-
-				g_onNetInitCbs.emplace("Starting " + m_resource->GetName(), [loadScripts, ignoreFlag]()
-				{
-					if (*ignoreFlag)
-					{
-						return;
-					}
-
-					loadScripts();
-				});
-
-				resource->OnStop.Connect([ignoreFlagWeak]()
-				{
-					auto ignoreFlag = ignoreFlagWeak.lock();
-
-					if (ignoreFlag)
-					{
-						*ignoreFlag = true;
-					}
-				});
-			}
+			detail::StartResourceScripts(gameInit, resource, g_onNetInitCbs, loadScripts);
 #endif
 		}
 		else {

@@ -12,7 +12,7 @@ This branch accepts contributions to the public client and runtime components us
 
 | Area | Start here | A useful first change |
 | --- | --- | --- |
-| Client | [Resource lifecycle](code/components/citizen-resources-client/src/Component.cpp) and [scripting](code/components/citizen-scripting-core/src/ResourceScriptingComponent.cpp) | Test resource startup when game initialization arrives late. |
+| Client | [Resource lifecycle](code/components/citizen-resources-client/src/Component.cpp) and [scripting](code/components/citizen-scripting-core/src/ResourceScriptingComponent.cpp) | Extend the [startup tests](code/tests/client/ResourceScriptStart.md) to cover two resources waiting together. |
 | Client UI | [F8 console](code/components/conhost-v2/src/ConsoleHostGui.cpp) and [chat](ext/system-resources/resources/chat/html/App.vue) | Check how focus returns to the game when the player closes chat. |
 | Runtime | [Hosted bindings](ext/natives/README.md#generate-vimp-client-bindings) and [test](ext/natives/tests/hosted.lua) | Add a synthetic declaration to check which bindings the client receives. |
 
