@@ -9,13 +9,15 @@ node --test ext/vimp/compat/contract.test.mjs
 
 The default report identifies `mock` and stage `simulation`. It should list 18 passing scenarios. The test suite also checks invalid input, missing capabilities, mismatching results and command-line use. The [fixtures](contract-cases.json) are plain JSON for use from other languages.
 
-## Try an adapter for Darner or LarpCity
+## Try an adapter for VODKA, Darner or LarpCity
 
 Develop the adapter against the documented extension interface of the exact host version you have. Start with one available capability and a disposable test session. Record the host revision and the public test commit in the PR. Mark an unavailable observation as unsupported by leaving its capability out. The same runner accepts a local JavaScript module.
 
 ```sh
 node ext/vimp/compat/run-contract.mjs --adapter ./my-adapter.mjs
 ```
+
+For a first pass against a real title, [record and replay an observed startup trace](STARTUP-QA.md#first-host-pass-for-server-startup). Keep the offline control and observations from a real VI:MP server join distinct.
 
 Use the [mock adapter](mock-adapter.mjs) as the module template. Export `createAdapter()` from your module. It can return its descriptor synchronously or in a promise.
 

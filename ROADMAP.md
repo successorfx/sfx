@@ -4,7 +4,7 @@ Pick one [open task](https://github.com/successorfx/sfx/milestone/1). Check its 
 
 | Track | First milestone | Evidence for review |
 | --- | --- | --- |
-| [Server startup](https://github.com/successorfx/sfx/issues/15) | Exercise a new host with a delayed selector or missing skip support. | An event trace, expected effects, deadline and cleanup. |
+| [Server startup](https://github.com/successorfx/sfx/issues/15) | Compare a fresh and an already accepted profile on VODKA, then repeat on Darner and LarpCity. | [Replayable observations](ext/vimp/compat/STARTUP-QA.md#first-host-pass-for-server-startup) for prompt, selector, optional intro, loading and playable. |
 | [VI:MP interface](https://github.com/successorfx/sfx/issues/14) | Improve [the offline panel](ext/vimp/ui/index.html). | Before and after at the same size, with a long nickname and keyboard navigation. |
 | [VODKA compatibility and scripting](https://github.com/successorfx/sfx/issues/11) | Compare a third runtime against the Lua and JavaScript cases. | Identical outputs for all shared cases, plus a malformed-input test. |
 | [OneSync motion](https://github.com/successorfx/sfx/issues/12) | Measure error after a missing update. | A short fictional timeline, units, maximum error and one regression test. |

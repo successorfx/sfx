@@ -8,6 +8,21 @@ node ext/vimp/compat/run-contract.mjs --adapter ./my-adapter.mjs
 node --test ext/vimp/compat/contract.test.mjs
 ```
 
+## First host pass for server startup
+
+Use your own title and a disposable local profile. Keep the title, runtime revision and profile conditions comparable across VODKA, Darner and LarpCity. Start with one host. Use a normal offline Story run as a control, then try the same conditions with an available VI:MP test build when verifying an actual server join.
+
+1. With an unaccepted profile, record when the legal prompt appears and when you accept it yourself. Observe whether a loading cover obscures it and whether the next screen advances only after the actual decision. Leave account and consent screens interactive.
+2. With the same already accepted profile, record the existing-profile selector, splash or intro, native loading, and the moment camera and input are ready. If the runtime exposes a documented way to continue an existing profile or skip an optional intro, compare it on and off. Record only what actually disappeared. Keep the intro separate from the legal prompt and the server loading screen.
+3. Copy [the startup trace template](startup-trace.example.json) to a scratch file and enter observed events in milliseconds from launch. Set `observedIn` to `offline-game` for the offline run, even when replaying it against `policyMode: "server"`. Reserve `server-game` for a run that actually used VI:MP to join a server. Fill the public build labels and mark `profile` as `fresh` or `existing`. Write `skip-confirmed` only when the runtime confirms the optional intro skip. Start with `capabilities: []` and add a control only after verifying it on that exact runtime build.
+
+```sh
+node ext/vimp/compat/replay-startup.mjs ext/vimp/compat/startup-trace.example.json
+node ext/vimp/compat/replay-startup.mjs ./my-startup-trace.json
+```
+
+The report preserves the observation and shows the public policy's predicted actions. The replay needs only Node.js 22+ and runs offline. It cannot change a running title. For the first adapter, map observed states from the runtime's documented extension interface to these events. Record the earliest visible screen the interface can observe. If its callback starts after the splash or prompt, leave those capabilities off and record the early screens manually. Keep the client policy shared across runtimes and put runtime-specific observation and optional actions in the adapter. A running VI:MP test build with that adapter is needed to verify the result during a server join.
+
 ## What to check
 
 | Test | Reproduction and success criteria |
