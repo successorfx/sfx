@@ -62,6 +62,187 @@
         {"type":"playable","at":300}
       ],
       "expected": {"effects":[],"skipped":false,"phase":"start"}
+    },
+    {
+      "id": "intro-request-without-confirmation",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro"
+      ],
+      "events": [
+        {"type":"intro","at":0},
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"skip-confirmed","at":300},
+        {"type":"playable","at":400}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":0,"action":"request-skip"},{"at":400,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "loading-without-intro",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"selector","at":0},
+        {"type":"loading","at":100},
+        {"type":"skip-confirmed","at":200},
+        {"type":"playable","at":300}
+      ],
+      "expected": {"effects":[{"at":100,"action":"show-loading"},{"at":100,"action":"mute-native-loading"},{"at":300,"action":"restore-native-audio"},{"at":300,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "intro-after-deadline",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro"
+      ],
+      "events": [
+        {"type":"intro","at":0},
+        {"type":"timeout","at":100},
+        {"type":"skip-confirmed","at":200},
+        {"type":"intro","at":300},
+        {"type":"playable","at":400}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":0,"action":"request-skip"},{"at":100,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "prompt-requires-fresh-loading-event",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "continueProfile"
+      ],
+      "events": [
+        {"type":"loading","at":0},
+        {"type":"prompt","at":100},
+        {"type":"intro","at":200},
+        {"type":"selector","at":300},
+        {"type":"player-confirmed","at":400},
+        {"type":"loading","at":500},
+        {"type":"playable","at":600}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":100,"action":"hide-loading"},{"at":500,"action":"show-loading"},{"at":600,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    }
+  ],
+  "audio": [
+    {
+      "id": "audio-isolated-through-playable",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"loading","at":300},
+        {"type":"playable","at":400}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        250,
+        400,
+        500
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":100,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":250,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":400,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":500,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-restores-previous-state-on-abort",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"loading","at":100},
+        {"type":"abort","at":200},
+        {"type":"playable","at":300}
+      ],
+      "initial": {"native":"muted","server":"muted","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        200,
+        350
+      ],
+      "expected": [
+        {"at":0,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":100,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":200,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":350,"native":"muted","server":"muted","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-restores-on-timeout",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"loading","at":100},
+        {"type":"timeout","at":200},
+        {"type":"intro","at":300},
+        {"type":"abort","at":400}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        150,
+        200,
+        300,
+        500
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":150,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":200,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":300,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":500,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-without-isolated-control",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio"
+      ],
+      "events": [
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"playable","at":300}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        200,
+        300
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":100,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":200,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":300,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
     }
   ],
   "replication": [

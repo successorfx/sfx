@@ -50,6 +50,8 @@ This is an experimental interface. A passing PR changes the proposal. Shipping i
 
 The [host compatibility contract](ext/vimp/compat/CONTRACT.md) adds a versioned mock adapter and OneSync behaviour fixtures. Start with `node ext/vimp/compat/run-contract.mjs`, then use the same cases with an adapter for Darner, LarpCity or another host. Reports distinguish simulation, provider and game evidence.
 
+Use the [intro and loading-audio reproduction guide](ext/vimp/compat/STARTUP-QA.md) for a skip that never takes effect, a cover that stays up, or audio that leaks or stays muted. Its scenarios and report format support [the public startup task](https://github.com/successorfx/sfx/issues/15).
+
 ## Review the UI without an account
 
 Open `ext/vimp/ui/index.html` directly from disk. This adapts the VI:MP test panel markup and styles with fictional data, local controls and no network connections. Append `#long` and reload to test overflow. Try Escape, then Enter to reopen, and check where Tab lands. Test 360 × 740 and 1280 × 720, including reduced motion. Attach matching before and after screenshots to the PR. Keep game callbacks, account data and artwork outside the preview.

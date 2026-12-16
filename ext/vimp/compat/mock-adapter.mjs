@@ -6,10 +6,25 @@ export function createAdapter() {
     host: 'mock',
     version: '1',
     stage: 'simulation',
-    capabilities: ['startup', 'continueProfile', 'skipIntro', 'nativeBus', 'replicas', 'seats'],
+    capabilities: ['startup', 'continueProfile', 'skipIntro', 'nativeBus', 'loadingAudio', 'replicas', 'seats'],
     runStartup: ({ mode, capabilities, events }) => simulate(mode, capabilities, events),
+    observeLoadingAudio,
     observeReplicas,
   };
+}
+
+function observeLoadingAudio({ mode, capabilities, events, initial, probes }) {
+  const { effects } = simulate(mode, capabilities, events);
+  let native = initial.native;
+  let next = 0;
+  return probes.map(at => {
+    while (next < effects.length && effects[next].at <= at) {
+      const effect = effects[next++];
+      if (effect.action === 'mute-native-loading') native = 'muted';
+      if (effect.action === 'restore-native-audio') native = initial.native;
+    }
+    return { at, native, server: initial.server, gameplay: initial.gameplay };
+  });
 }
 
 function observeReplicas(effects) {

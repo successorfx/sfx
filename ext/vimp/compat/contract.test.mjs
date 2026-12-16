@@ -7,7 +7,7 @@ import { replayReplication } from './replication.mjs';
 import { checkContract, scenarios } from './run-contract.mjs';
 
 const report = await checkContract(createAdapter());
-for (const fixture of [...scenarios.startup, ...scenarios.replication]) {
+for (const fixture of [...scenarios.startup, ...scenarios.audio, ...scenarios.replication]) {
   test(fixture.id, () => {
     assert.deepEqual(report.cases.find(entry => entry.id === fixture.id), { id: fixture.id, result: 'passed' });
   });
@@ -22,7 +22,22 @@ test('a provider without optional capabilities reports unsupported cases', async
   assert.deepEqual(partial.cases.find(row => row.id === 'late-join-seat-before-car'), {
     id: 'late-join-seat-before-car', result: 'unsupported', missing: ['seats'],
   });
+  assert.deepEqual(partial.cases.find(row => row.id === 'audio-without-isolated-control'), {
+    id: 'audio-without-isolated-control', result: 'unsupported', missing: ['loadingAudio'],
+  });
   assert.equal(partial.cases.find(row => row.id === 'vehicle-owner-a-b-a').result, 'passed');
+});
+
+test('a provider that also mutes server audio fails the loading audio case', async () => {
+  const adapter = createAdapter();
+  const observe = adapter.observeLoadingAudio;
+  adapter.observeLoadingAudio = input => observe(input).map(row =>
+    row.native === 'muted' ? { ...row, server: 'muted' } : row);
+  const failed = await checkContract(adapter);
+  assert.deepEqual(failed.cases.find(row => row.id === 'audio-isolated-through-playable'), {
+    id: 'audio-isolated-through-playable', result: 'failed', code: 'audio-observation',
+  });
+  assert.equal(failed.cases.find(row => row.id === 'audio-without-isolated-control').result, 'passed');
 });
 
 test('a mismatching observation fails and an adapter error omits host details', async () => {
