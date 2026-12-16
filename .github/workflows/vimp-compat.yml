@@ -41,4 +41,5 @@ jobs:
           lua${{ matrix.lua }} ext/vimp/compat/test.lua
           node ext/vimp/compat/test.mjs
           node --test ext/vimp/compat/startup.test.mjs
+          node --test ext/vimp/compat/contract.test.mjs
           node --check ext/vimp/ui/preview.js

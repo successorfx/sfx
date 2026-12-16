@@ -21,6 +21,7 @@ lua ext/natives/tests/hosted.lua
 lua ext/vimp/compat/test.lua
 node ext/vimp/compat/test.mjs
 node --test ext/vimp/compat/startup.test.mjs
+node --test ext/vimp/compat/contract.test.mjs
 node --check ext/vimp/ui/preview.js
 ```
 
@@ -46,6 +47,8 @@ The [startup policy](ext/vimp/compat/startup.mjs) accepts a mode, optional capab
 * The host supplies a deadline via `timeout` and restores the previous audio state on exit. Include aborts, late events and story mode. A maintainer can replay the same trace against a private adapter and report observed effects, build, time to playable and any missing capability.
 
 This is an experimental interface. A passing PR changes the proposal. Shipping it in the client requires separate integration and in-game verification.
+
+The [host compatibility contract](ext/vimp/compat/CONTRACT.md) adds a versioned mock adapter and OneSync behaviour fixtures. Start with `node ext/vimp/compat/run-contract.mjs`, then use the same cases with an adapter for Darner, LarpCity or another host. Reports distinguish simulation, provider and game evidence.
 
 ## Review the UI without an account
 
