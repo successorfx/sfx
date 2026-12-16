@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "host": "VODKA",
+  "hostBuild": "example",
+  "titleBuild": "example",
+  "observedIn": "synthetic",
+  "profile": "fresh",
+  "policyMode": "server",
+  "capabilities": [],
+  "events": [
+    { "at": 500, "type": "prompt" },
+    { "at": 2600, "type": "player-confirmed" },
+    { "at": 3200, "type": "selector" },
+    { "at": 3900, "type": "intro" },
+    { "at": 5100, "type": "loading" },
+    { "at": 8600, "type": "playable" }
+  ]
+}

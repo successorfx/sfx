@@ -8,6 +8,8 @@ This branch accepts contributions to the public client and runtime components us
 
 ## Help build VI:MP
 
+[Roadmap and starter tasks](ROADMAP.md) · [Runtime and OneSync discussion](https://github.com/successorfx/sfx/issues/10) · [Shared test cases](ext/vimp/compat/cases.tsv)
+
 [Choose a task](https://github.com/successorfx/sfx/issues) · [Contribution guide](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
 
 | Area | Start here | A useful first change |

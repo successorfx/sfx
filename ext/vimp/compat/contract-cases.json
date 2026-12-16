@@ -1,0 +1,443 @@
+{
+  "contractVersion": 1,
+  "startup": [
+    {
+      "id": "startup-without-optionals",
+      "mode": "server",
+      "requires": [
+        "startup"
+      ],
+      "events": [
+        {"type":"selector","at":0},
+        {"type":"intro","at":100},
+        {"type":"skip-confirmed","at":200},
+        {"type":"loading","at":300},
+        {"type":"playable","at":400}
+      ],
+      "expected": {"effects":[{"at":100,"action":"show-loading"},{"at":400,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "startup-profile-prompt",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "continueProfile"
+      ],
+      "events": [
+        {"type":"prompt","at":0},
+        {"type":"selector","at":100},
+        {"type":"player-confirmed","at":200},
+        {"type":"selector","at":300},
+        {"type":"loading","at":400},
+        {"type":"playable","at":500}
+      ],
+      "expected": {"effects":[{"at":300,"action":"continue-existing-profile"},{"at":400,"action":"show-loading"},{"at":500,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "startup-skip-and-cleanup",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"intro","at":0},
+        {"type":"skip-confirmed","at":100},
+        {"type":"abort","at":200},
+        {"type":"playable","at":300}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":0,"action":"mute-native-loading"},{"at":0,"action":"request-skip"},{"at":200,"action":"restore-native-audio"},{"at":200,"action":"hide-loading"}],"skipped":true,"phase":"end"}
+    },
+    {
+      "id": "story-remains-local",
+      "mode": "story",
+      "requires": [
+        "startup"
+      ],
+      "events": [
+        {"type":"selector","at":0},
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"playable","at":300}
+      ],
+      "expected": {"effects":[],"skipped":false,"phase":"start"}
+    },
+    {
+      "id": "intro-request-without-confirmation",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro"
+      ],
+      "events": [
+        {"type":"intro","at":0},
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"skip-confirmed","at":300},
+        {"type":"playable","at":400}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":0,"action":"request-skip"},{"at":400,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "loading-without-intro",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"selector","at":0},
+        {"type":"loading","at":100},
+        {"type":"skip-confirmed","at":200},
+        {"type":"playable","at":300}
+      ],
+      "expected": {"effects":[{"at":100,"action":"show-loading"},{"at":100,"action":"mute-native-loading"},{"at":300,"action":"restore-native-audio"},{"at":300,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "intro-after-deadline",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "skipIntro"
+      ],
+      "events": [
+        {"type":"intro","at":0},
+        {"type":"timeout","at":100},
+        {"type":"skip-confirmed","at":200},
+        {"type":"intro","at":300},
+        {"type":"playable","at":400}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":0,"action":"request-skip"},{"at":100,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    },
+    {
+      "id": "prompt-requires-fresh-loading-event",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "continueProfile"
+      ],
+      "events": [
+        {"type":"loading","at":0},
+        {"type":"prompt","at":100},
+        {"type":"intro","at":200},
+        {"type":"selector","at":300},
+        {"type":"player-confirmed","at":400},
+        {"type":"loading","at":500},
+        {"type":"playable","at":600}
+      ],
+      "expected": {"effects":[{"at":0,"action":"show-loading"},{"at":100,"action":"hide-loading"},{"at":500,"action":"show-loading"},{"at":600,"action":"hide-loading"}],"skipped":false,"phase":"end"}
+    }
+  ],
+  "audio": [
+    {
+      "id": "audio-isolated-through-playable",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"loading","at":300},
+        {"type":"playable","at":400}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        250,
+        400,
+        500
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":100,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":250,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":400,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":500,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-restores-previous-state-on-abort",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"loading","at":100},
+        {"type":"abort","at":200},
+        {"type":"playable","at":300}
+      ],
+      "initial": {"native":"muted","server":"muted","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        200,
+        350
+      ],
+      "expected": [
+        {"at":0,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":100,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":200,"native":"muted","server":"muted","gameplay":"enabled"},
+        {"at":350,"native":"muted","server":"muted","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-restores-on-timeout",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio",
+        "nativeBus"
+      ],
+      "events": [
+        {"type":"loading","at":100},
+        {"type":"timeout","at":200},
+        {"type":"intro","at":300},
+        {"type":"abort","at":400}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        150,
+        200,
+        300,
+        500
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":150,"native":"muted","server":"enabled","gameplay":"enabled"},
+        {"at":200,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":300,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":500,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
+    },
+    {
+      "id": "audio-without-isolated-control",
+      "mode": "server",
+      "requires": [
+        "startup",
+        "loadingAudio"
+      ],
+      "events": [
+        {"type":"intro","at":100},
+        {"type":"loading","at":200},
+        {"type":"playable","at":300}
+      ],
+      "initial": {"native":"enabled","server":"enabled","gameplay":"enabled"},
+      "probes": [
+        0,
+        100,
+        200,
+        300
+      ],
+      "expected": [
+        {"at":0,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":100,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":200,"native":"enabled","server":"enabled","gameplay":"enabled"},
+        {"at":300,"native":"enabled","server":"enabled","gameplay":"enabled"}
+      ]
+    }
+  ],
+  "replication": [
+    {
+      "id": "late-join-seat-before-car",
+      "requires": [
+        "replicas",
+        "seats"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"actor","life":1,"view":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":1},
+        {"type":"seat","session":1,"id":"actor","life":1,"view":1,"seq":2,"vehicle":{"id":"car-a","life":4,"slot":1}},
+        {"type":"enter","session":1,"id":"car-b","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":25},
+        {"type":"enter","session":1,"id":"car-b","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":997},
+        {"type":"enter","session":1,"id":"car-a","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":10},
+        {"type":"seat","session":1,"id":"actor","life":1,"view":1,"seq":1,"vehicle":{"id":"car-b","life":4,"slot":1}},
+        {"type":"seat","session":1,"id":"actor","life":1,"view":1,"seq":3,"vehicle":{"id":"car-a","life":4,"slot":1}}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","actor",1],
+        ["show","car-b",4],
+        ["show","car-a",4],
+        ["seat","actor",1,{"id":"car-a","life":4,"slot":1}]
+      ],
+      "expectedReplicas": [
+        {"id":"actor","life":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":1,"seat":{"id":"car-a","life":4,"slot":1}},
+        {"id":"car-a","life":4,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":10,"seat":null},
+        {"id":"car-b","life":4,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":25,"seat":null}
+      ]
+    },
+    {
+      "id": "scope-return-and-recycled-car",
+      "requires": [
+        "replicas",
+        "seats"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"actor","life":1,"view":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":0},
+        {"type":"enter","session":1,"id":"car-a","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":10},
+        {"type":"seat","session":1,"id":"actor","life":1,"view":1,"seq":1,"vehicle":{"id":"car-a","life":4,"slot":1}},
+        {"type":"leave","session":1,"id":"car-a","life":4,"view":1},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":2,"x":900},
+        {"type":"enter","session":1,"id":"car-a","life":4,"view":2,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":11},
+        {"type":"leave","session":1,"id":"car-a","life":4,"view":1},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":3,"x":901},
+        {"type":"leave","session":1,"id":"car-a","life":4,"view":2},
+        {"type":"enter","session":1,"id":"car-a","life":5,"view":3,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":20}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","actor",1],
+        ["show","car-a",4],
+        ["seat","actor",1,{"id":"car-a","life":4,"slot":1}],
+        ["seat","actor",1,null],
+        ["hide","car-a",4],
+        ["show","car-a",4],
+        ["seat","actor",1,{"id":"car-a","life":4,"slot":1}],
+        ["seat","actor",1,null],
+        ["hide","car-a",4],
+        ["show","car-a",5]
+      ],
+      "expectedReplicas": [
+        {"id":"actor","life":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":0,"seat":null},
+        {"id":"car-a","life":5,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":20,"seat":null}
+      ]
+    },
+    {
+      "id": "vehicle-owner-a-b-a",
+      "requires": [
+        "replicas"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"car-a","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":0},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":1,"x":2},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":3,"x":3},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":2,"x":902},
+        {"type":"owner","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":10,"x":910},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2,"seq":1,"x":5},
+        {"type":"owner","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":3},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":11,"x":911},
+        {"type":"owner","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":3,"seq":1,"x":7}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","car-a",4],
+        ["pose","car-a",4,3],
+        ["owner","car-a",4,"b",2],
+        ["pose","car-a",4,5],
+        ["owner","car-a",4,"a",3],
+        ["pose","car-a",4,7]
+      ],
+      "expectedReplicas": [
+        {"id":"car-a","life":4,"kind":"vehicle","model":"coupe","owner":"a","epoch":3,"x":7,"seat":null}
+      ]
+    },
+    {
+      "id": "npc-handoff-without-controller",
+      "requires": [
+        "replicas"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"npc","life":1,"view":1,"kind":"npc","model":"walker","owner":"a","epoch":1,"x":0},
+        {"type":"pose","session":1,"id":"npc","life":1,"view":1,"owner":"a","epoch":1,"seq":1,"x":2},
+        {"type":"owner","session":1,"id":"npc","life":1,"view":1,"owner":null,"epoch":2},
+        {"type":"pose","session":1,"id":"npc","life":1,"view":1,"owner":"a","epoch":1,"seq":2,"x":903},
+        {"type":"pose","session":1,"id":"npc","life":1,"view":1,"owner":null,"epoch":2,"seq":1,"x":904},
+        {"type":"owner","session":1,"id":"npc","life":1,"view":1,"owner":"b","epoch":3},
+        {"type":"pose","session":1,"id":"npc","life":1,"view":1,"owner":"b","epoch":3,"seq":1,"x":4}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","npc",1],
+        ["pose","npc",1,2],
+        ["owner","npc",1,null,2],
+        ["owner","npc",1,"b",3],
+        ["pose","npc",1,4]
+      ],
+      "expectedReplicas": [
+        {"id":"npc","life":1,"kind":"npc","model":"walker","owner":"b","epoch":3,"x":4,"seat":null}
+      ]
+    },
+    {
+      "id": "reconnect-discards-old-session",
+      "requires": [
+        "replicas"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"actor","life":1,"view":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":0},
+        {"type":"pose","session":1,"id":"actor","life":1,"view":1,"owner":"a","epoch":1,"seq":1,"x":999},
+        {"type":"session","session":2},
+        {"type":"pose","session":1,"id":"actor","life":1,"view":1,"owner":"a","epoch":1,"seq":2,"x":998},
+        {"type":"enter","session":2,"id":"actor","life":2,"view":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":20},
+        {"type":"session","session":1},
+        {"type":"leave","session":1,"id":"actor","life":1,"view":1},
+        {"type":"pose","session":2,"id":"actor","life":2,"view":1,"owner":"a","epoch":1,"seq":1,"x":21}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","actor",1],
+        ["reset"],
+        ["show","actor",2],
+        ["pose","actor",2,21]
+      ],
+      "expectedReplicas": [
+        {"id":"actor","life":2,"kind":"actor","model":"player","owner":"a","epoch":1,"x":21,"seat":null}
+      ]
+    },
+    {
+      "id": "pose-burst-preserves-lifecycle",
+      "requires": [
+        "replicas",
+        "seats"
+      ],
+      "events": [
+        {"type":"session","session":1},
+        {"type":"enter","session":1,"id":"actor","life":1,"view":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":0},
+        {"type":"enter","session":1,"id":"car-a","life":4,"view":1,"kind":"vehicle","model":"coupe","owner":"a","epoch":1,"x":0},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":1,"x":1},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":2,"x":2},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":3,"x":3},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":4,"x":4},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":5,"x":5},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":6,"x":6},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":7,"x":7},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"a","epoch":1,"seq":8,"x":8},
+        {"type":"seat","session":1,"id":"actor","life":1,"view":1,"seq":1,"vehicle":{"id":"car-a","life":4,"slot":1}},
+        {"type":"owner","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2,"seq":1,"x":10},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2,"seq":3,"x":12},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2,"seq":2,"x":999},
+        {"type":"pose","session":1,"id":"car-a","life":4,"view":1,"owner":"b","epoch":2,"seq":3,"x":998},
+        {"type":"leave","session":1,"id":"car-a","life":4,"view":1}
+      ],
+      "expectedEffects": [
+        ["reset"],
+        ["show","actor",1],
+        ["show","car-a",4],
+        ["pose","car-a",4,8],
+        ["seat","actor",1,{"id":"car-a","life":4,"slot":1}],
+        ["owner","car-a",4,"b",2],
+        ["pose","car-a",4,12],
+        ["seat","actor",1,null],
+        ["hide","car-a",4]
+      ],
+      "expectedReplicas": [
+        {"id":"actor","life":1,"kind":"actor","model":"player","owner":"a","epoch":1,"x":0,"seat":null}
+      ]
+    }
+  ]
+}
